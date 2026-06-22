@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LBY - Personal World</title>
+  <style>
+    :root {
+      --paper: #efeee9;
+      --card: #f8f8f3;
+      --ink: #050505;
+      --muted: #3f3f3b;
+      --violet: #7651df;
+      --violet-2: #a68cff;
+      --line: #070707;
+      --shadow: 0 28px 90px rgba(15, 14, 12, 0.16);
+      --stage-scale: 1;
+      --stage-scale-idle: 0.985;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 50% 18%, #fbfbf7 0 26%, rgba(251, 251, 247, 0) 56%),
+        linear-gradient(180deg, var(--paper), #e1e0db);
+      font-family: Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+
+    .story {
+      position: relative;
+      min-height: 560vh;
+    }
+
+    .stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      min-height: 100vh;
+      display: block;
+      overflow: hidden;
+    }
+
+    .panel {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1280px;
+      height: 720px;
+      padding: 30px 34px;
+      overflow: hidden;
+      border: 3px solid var(--line);
+      border-radius: 38px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translate(-50%, -50%) translateY(26px) scale(var(--stage-scale-idle));
+      transform-origin: center center;
+      transition: opacity 520ms ease, transform 520ms ease;
+      pointer-events: none;
+    }
+
+    .panel::after {
+      content: "";
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        rgba(248, 248, 243, 0.96) 0%,
+        rgba(248, 248, 243, 0.82) 28%,
+        rgba(248, 248, 243, 0.28) 50%,
+        rgba(248, 248, 243, 0) 100%
+      );
+    }
+
+    .panel.is-active {
+      opacity: 1;
+      transform: translate(-50%, -50%) translateY(0) scale(var(--stage-scale));
+      pointer-events: auto;
+    }
+
+    .nav {
+      position: relative;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .brand {
+      color: var(--ink);
+      font-size: 23px;
+      font-weight: 950;
+      text-decoration: none;
+    }
+
+    .links,
+    .actions {
+      display: flex;
+      gap: 34px;
+      align-items: center;
+      color: #222;
+      white-space: nowrap;
+    }
+
+    .links {
+      font-size: 16px;
+    }
+
+    .links a,
+    .actions a {
+      color: inherit;
+      border-radius: 999px;
+      text-decoration: none;
+    }
+
+    .links a:focus-visible,
+    .actions a:focus-visible,
+    .contact-card:focus-visible,
+    .contact-copy:focus-visible {
+      outline: 2px solid var(--violet);
+      outline-offset: 4px;
+    }
+
+    .actions {
+      gap: 20px;
+      font-size: 14px;
+    }
+
+    .display {
+      position: absolute;
+      z-index: 5;
+      left: 34px;
+      top: 88px;
+      margin: 0;
+      max-width: 600px;
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: 102px;
+      font-weight: 950;
+      line-height: 0.88;
+      text-transform: uppercase;
+    }
+
+    .display .violet {
+      color: var(--violet);
+    }
+
+    .cn-title {
+      position: absolute;
+      z-index: 7;
+      left: 38px;
+      top: 304px;
+      width: 410px;
+      margin: 0;
+      font-size: 31px;
+      font-weight: 950;
+      line-height: 1.18;
+    }
+
+    .micro {
+      position: absolute;
+      z-index: 7;
+      left: 38px;
+      bottom: 34px;
+      width: 390px;
+      margin: 0;
+      color: #171713;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .experience-bubbles {
+      position: absolute;
+      z-index: 8;
+      left: 38px;
+      top: 292px;
+      width: 560px;
+      height: 340px;
+      pointer-events: none;
+    }
+
+    .experience-bubble {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: var(--bubble-size);
+      height: var(--bubble-size);
+      border: 2px solid rgba(7, 7, 7, 0.7);
+      border-radius: 999px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.98) 0 18%, rgba(255, 255, 255, 0.24) 19% 28%, transparent 29%),
+        radial-gradient(circle at 68% 74%, rgba(118, 81, 223, 0.25), transparent 36%),
+        linear-gradient(145deg, rgba(248, 248, 243, 0.74), rgba(236, 234, 226, 0.48));
+      box-shadow:
+        inset -18px -20px 38px rgba(5, 5, 5, 0.12),
+        inset 14px 16px 32px rgba(255, 255, 255, 0.76),
+        0 26px 52px rgba(15, 14, 12, 0.16);
+      backdrop-filter: blur(10px);
+      animation: bubbleFloat 5.8s ease-in-out infinite;
+    }
+
+    .experience-bubble > span {
+      text-align: center;
+    }
+
+    .experience-bubble:nth-child(1) {
+      --bubble-size: 154px;
+      left: 4px;
+      top: 68px;
+    }
+
+    .experience-bubble:nth-child(2) {
+      --bubble-size: 174px;
+      left: 174px;
+      top: 12px;
+      animation-delay: -1.5s;
+    }
+
+    .experience-bubble:nth-child(3) {
+      --bubble-size: 166px;
+      left: 362px;
+      top: 112px;
+      animation-delay: -3.1s;
+    }
+
+    .experience-name {
+      display: block;
+      font-size: 28px;
+      font-weight: 950;
+      line-height: 1;
+    }
+
+    .experience-en {
+      display: block;
+      margin-top: 9px;
+      color: var(--violet);
+      font-family: Impact, "Arial Black", sans-serif;
+      font-style: normal;
+      font-size: 16px;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .work-entry {
+      position: absolute;
+      z-index: 8;
+      left: 38px;
+      top: 292px;
+      display: block;
+      width: 430px;
+      padding: 16px 18px;
+      border: 2px solid rgba(7, 7, 7, 0.84);
+      border-left: 7px solid var(--violet);
+      border-radius: 16px;
+      color: var(--ink);
+      background: rgba(248, 248, 243, 0.82);
+      box-shadow: 0 18px 42px rgba(15, 14, 12, 0.12);
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+    }
+
+    .work-entry:focus-visible {
+      outline: 2px solid var(--violet);
+      outline-offset: 4px;
+    }
+
+    .work-kicker,
+    .work-cta {
+      font-family: Impact, "Arial Black", sans-serif;
+      text-transform: uppercase;
+    }
+
+    .work-kicker {
+      display: block;
+      color: var(--violet);
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .work-title {
+      display: block;
+      margin-top: 8px;
+      font-size: 27px;
+      font-weight: 950;
+      line-height: 1.12;
+    }
+
+    .work-desc {
+      display: block;
+      margin-top: 8px;
+      max-width: 350px;
+      color: #171713;
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.45;
+    }
+
+    .work-cta {
+      display: inline-flex;
+      align-items: center;
+      margin-top: 13px;
+      min-height: 36px;
+      padding: 0 15px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      color: #fff;
+      background: var(--ink);
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    .hero-object,
+    .section-object {
+      position: absolute;
+      z-index: 3;
+      inset: -6%;
+      width: 112%;
+      height: 112%;
+      max-width: none;
+      object-fit: cover;
+      object-position: center;
+      filter: contrast(1.03) saturate(0.98);
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      animation: floatObject 5.4s ease-in-out infinite;
+    }
+
+    .hero-object,
+    .work-object,
+    .life-object,
+    .contact-object {
+      object-position: center bottom;
+    }
+
+    .hero-object {
+      inset: -1% -3% 3% 5%;
+      width: 98%;
+      height: 98%;
+      object-fit: contain;
+      object-position: center right;
+    }
+
+    .about-object {
+      inset: -2% -2% 2% 4%;
+      width: 98%;
+      height: 98%;
+      object-fit: contain;
+      object-position: center right;
+    }
+
+    .metric {
+      position: absolute;
+      z-index: 8;
+      right: 34px;
+      text-align: right;
+      text-shadow: 0 0 12px rgba(248, 248, 243, 0.78), 0 1px 0 rgba(248, 248, 243, 0.7);
+    }
+
+    .metric.top {
+      top: 86px;
+    }
+
+    .metric.bottom {
+      bottom: 38px;
+    }
+
+    .metric b {
+      display: block;
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: 31px;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .contact-line {
+      position: absolute;
+      z-index: 8;
+      left: 38px;
+      bottom: 38px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      width: min(540px, 48vw);
+    }
+
+    .contact-card,
+    .contact-copy {
+      display: flex;
+      min-height: 82px;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 7px;
+      padding: 14px 18px;
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      color: var(--ink);
+      background: rgba(248, 248, 243, 0.76);
+      box-shadow: 0 18px 40px rgba(15, 14, 12, 0.12);
+      backdrop-filter: blur(8px);
+      font-family: inherit;
+      font-weight: 900;
+      text-decoration: none;
+    }
+
+    .contact-copy {
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .contact-label {
+      color: var(--violet);
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: 20px;
+      line-height: 0.9;
+      text-transform: uppercase;
+    }
+
+    .contact-value {
+      max-width: 100%;
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1.1;
+      overflow-wrap: anywhere;
+    }
+
+    .contact-card.primary {
+      color: #fff;
+      background: rgba(5, 5, 5, 0.9);
+      box-shadow: 0 18px 44px rgba(5, 5, 5, 0.18);
+    }
+
+    .contact-card.primary .contact-label {
+      color: var(--violet-2);
+    }
+
+    .contact-card.primary .contact-value {
+      color: #fff;
+    }
+
+    .contact-copy.is-copied {
+      border-color: var(--violet);
+      background: rgba(118, 81, 223, 0.14);
+    }
+
+    .project-tags span {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      padding: 0 16px;
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink);
+      background: #f5f5ef;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      text-decoration: none;
+    }
+
+    .project-tags {
+      position: absolute;
+      z-index: 7;
+      left: 38px;
+      bottom: 88px;
+      display: flex;
+      width: 420px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .project-tags span {
+      min-height: 32px;
+      padding: 0 12px;
+      background: rgba(245, 245, 239, 0.92);
+      font-size: 11px;
+    }
+
+    .scroll-space {
+      height: 100vh;
+    }
+
+    @keyframes floatObject {
+      0%, 100% {
+        transform: translateY(0) rotate(-1deg);
+      }
+      50% {
+        transform: translateY(-12px) rotate(1deg);
+      }
+    }
+
+    @keyframes bubbleFloat {
+      0%, 100% {
+        transform: translateY(0) translateX(0) scale(1);
+      }
+      50% {
+        transform: translateY(-16px) translateX(8px) scale(1.035);
+      }
+    }
+
+    @media (max-width: 0px) {
+      .stage {
+        padding: 6px;
+      }
+
+      .panel {
+        top: 6px;
+        width: calc(100vw - 12px);
+        height: calc(100svh - 12px);
+        border-width: 2px;
+        border-radius: 24px;
+        padding: 15px;
+      }
+
+      .nav {
+        font-size: 7px;
+      }
+
+      .brand {
+        font-size: 12px;
+      }
+
+      .links {
+        gap: 10px;
+      }
+
+      .actions {
+        gap: 8px;
+      }
+
+      .hero-object {
+        inset: -1% -5% 4% 6%;
+        width: 96%;
+        height: 96%;
+      }
+
+      .about-object {
+        inset: -1% -4% 3% 5%;
+        width: 96%;
+        height: 96%;
+      }
+
+      .display {
+        left: 18px;
+        top: 48px;
+        width: 48%;
+        max-width: none;
+        font-size: 30px;
+      }
+
+      .cn-title {
+        left: 19px;
+        top: auto;
+        bottom: 32px;
+        width: 156px;
+        font-size: 10px;
+        line-height: 1.16;
+      }
+
+      .micro {
+        display: none;
+      }
+
+      .work-entry {
+        left: 19px;
+        top: auto;
+        bottom: 52px;
+        width: min(258px, calc(100vw - 118px));
+        padding: 9px 11px;
+        border-width: 1px;
+        border-left-width: 4px;
+        border-radius: 10px;
+        box-shadow: 0 10px 22px rgba(15, 14, 12, 0.1);
+      }
+
+      .work-kicker {
+        font-size: 8px;
+      }
+
+      .work-title {
+        margin-top: 4px;
+        font-size: 12px;
+      }
+
+      .work-desc {
+        margin-top: 4px;
+        font-size: 7px;
+        line-height: 1.25;
+      }
+
+      .work-cta {
+        min-height: 22px;
+        margin-top: 7px;
+        padding: 0 9px;
+        border-width: 1px;
+        font-size: 7px;
+      }
+
+      .panel::after {
+        background: linear-gradient(
+          90deg,
+          rgba(248, 248, 243, 0.96) 0%,
+          rgba(248, 248, 243, 0.72) 36%,
+          rgba(248, 248, 243, 0.18) 62%,
+          rgba(248, 248, 243, 0) 100%
+        );
+      }
+
+      .metric {
+        right: 18px;
+      }
+
+      .metric.top {
+        top: 48px;
+      }
+
+      .metric.bottom {
+        bottom: 18px;
+      }
+
+      .metric b {
+        font-size: 12px;
+      }
+
+      .metric span {
+        margin-top: 4px;
+        font-size: 6px;
+      }
+
+      .contact-line {
+        left: 19px;
+        bottom: 16px;
+        width: min(316px, calc(100vw - 86px));
+        gap: 6px;
+      }
+
+      .contact-card,
+      .contact-copy {
+        min-height: 56px;
+        gap: 4px;
+        padding: 8px 10px;
+        border-width: 1px;
+        border-radius: 11px;
+        box-shadow: 0 10px 22px rgba(15, 14, 12, 0.1);
+      }
+
+      .contact-label {
+        font-size: 9px;
+      }
+
+      .contact-value {
+        font-size: 8px;
+      }
+
+      .panel[data-title="contact"] .cn-title {
+        display: none;
+      }
+
+      .panel[data-title="contact"] .contact-line {
+        bottom: 18px;
+        width: min(330px, calc(100vw - 86px));
+      }
+
+      .panel[data-title="contact"] .contact-card,
+      .panel[data-title="contact"] .contact-copy {
+        min-height: 54px;
+        padding: 8px 10px;
+        white-space: nowrap;
+      }
+
+      .project-tags {
+        display: none;
+      }
+
+    }
+  </style>
+</head>
+<body>
+  <main class="story" id="story">
+    <section class="stage" aria-label="LBY personal website">
+      <article class="panel is-active" data-title="home">
+        <nav class="nav" aria-label="Primary">
+          <a class="brand" href="#home-step">LBY</a>
+          <div class="links"><a href="#about-step">About</a><a href="#work-step">Work</a><a href="#life-step">Life</a><a href="#contact-step">Contact</a></div>
+          <div class="actions"><a href="#about-step">Start</a><a href="#contact-step">Contact</a></div>
+        </nav>
+        <h1 class="display">LBY <span class="violet">world</span></h1>
+        <p class="cn-title">这里记录 LBY 正在做的 AI 产品、数据分析工具和个人成长。</p>
+        <p class="micro">我更关心 AI 如何进入真实工作流：发现问题、设计体验、验证价值，再把复杂信息变成清晰工具。</p>
+        <img class="hero-object" src="assets/lby-hero.png" alt="Glossy LBY identity letters" />
+        <div class="metric top"><b>IDENTITY / LBY</b><span>AI 产品与数据分析方向</span></div>
+      </article>
+
+      <article class="panel" data-title="about">
+        <nav class="nav" aria-label="Primary">
+          <a class="brand" href="#home-step">LBY</a>
+          <div class="links"><a href="#about-step">About</a><a href="#work-step">Work</a><a href="#life-step">Life</a><a href="#contact-step">Contact</a></div>
+          <div class="actions"><a href="#about-step">Profile</a><a href="#work-step">Works</a></div>
+        </nav>
+        <h2 class="display">About <span class="violet">me</span></h2>
+        <div class="experience-bubbles" aria-label="工作经历公司">
+          <section class="experience-bubble">
+            <span>
+              <b class="experience-name">阿里巴巴</b>
+              <em class="experience-en">Alibaba</em>
+            </span>
+          </section>
+          <section class="experience-bubble">
+            <span>
+              <b class="experience-name">美团</b>
+              <em class="experience-en">Meituan</em>
+            </span>
+          </section>
+          <section class="experience-bubble">
+            <span>
+              <b class="experience-name">字节跳动</b>
+              <em class="experience-en">ByteDance</em>
+            </span>
+          </section>
+        </div>
+        <img class="section-object about-object" src="assets/lby-about.png" alt="Abstract resin identity object for the about section" />
+        <div class="metric top"><b>AI PM / THINK</b><span>从需求、数据和场景出发</span></div>
+        <div class="metric bottom"><b>BUILD / TOOLS</b><span>把想法落成可试用的小产品</span></div>
+      </article>
+
+      <article class="panel" data-title="work">
+        <nav class="nav" aria-label="Primary">
+          <a class="brand" href="#home-step">LBY</a>
+          <div class="links"><a href="#about-step">About</a><a href="#work-step">Work</a><a href="#life-step">Life</a><a href="#contact-step">Contact</a></div>
+          <div class="actions"><a href="#work-step">Selected</a><a href="#life-step">Life</a></div>
+        </nav>
+        <h2 class="display">My <span class="violet">works</span></h2>
+        <a class="work-entry" href="projects/merchant-ai-copilot/index.html" target="_blank" rel="noreferrer" aria-label="打开经营宝 AI 助手项目">
+          <span class="work-kicker">Live project</span>
+          <span class="work-title">经营宝 AI 助手</span>
+          <span class="work-desc">点击查看我做的经营数据分析助手：支持数据分析、指标解读、同行对比和 AI 生图演示。</span>
+          <span class="work-cta">Open demo</span>
+        </a>
+        <img class="section-object work-object" src="assets/lby-work.png" alt="Abstract resin portfolio object for the work section" />
+        <div class="project-tags" aria-label="Project keywords">
+          <span>经营报</span>
+          <span>数据分析</span>
+          <span>AI 助手</span>
+          <span>指标解读</span>
+        </div>
+        <div class="metric top"><b>WORK / 01</b><span>经营分析里的小助手</span></div>
+        <div class="metric bottom"><b>DATA / CLEAR</b><span>把复杂数据讲清楚</span></div>
+      </article>
+
+      <article class="panel" data-title="life">
+        <nav class="nav" aria-label="Primary">
+          <a class="brand" href="#home-step">LBY</a>
+          <div class="links"><a href="#about-step">About</a><a href="#work-step">Work</a><a href="#life-step">Life</a><a href="#contact-step">Contact</a></div>
+          <div class="actions"><a href="#life-step">Daily</a><a href="#contact-step">Contact</a></div>
+        </nav>
+        <h2 class="display">My <span class="violet">life</span></h2>
+        <p class="cn-title">生活页先记录学习、观察、输入和复盘。</p>
+        <p class="micro">日常内容会放 AI 产品学习、数据分析拆解、工具体验和一些灵感笔记。作品让人知道你会什么，生活让人感觉你是谁。</p>
+        <img class="section-object life-object" src="assets/lby-life.png" alt="Abstract resin lifestyle object for the life section" />
+        <div class="metric top"><b>INPUT / DAILY</b><span>学习、观察和拆解</span></div>
+        <div class="metric bottom"><b>NOTE / KEEP</b><span>把普通一天也留在页面里</span></div>
+      </article>
+
+      <article class="panel" data-title="contact">
+        <nav class="nav" aria-label="Primary">
+          <a class="brand" href="#home-step">LBY</a>
+          <div class="links"><a href="#about-step">About</a><a href="#work-step">Work</a><a href="#life-step">Life</a><a href="#contact-step">Contact</a></div>
+          <div class="actions"><a href="mailto:2398669214@qq.com">Say Hi</a><a href="#home-step">Top</a></div>
+        </nav>
+        <h2 class="display">Contact <span class="violet">me</span></h2>
+        <p class="cn-title">可以通过微信、QQ、邮箱或 GitHub 找到我，聊 AI 产品、数据分析和小工具。</p>
+        <img class="section-object contact-object" src="assets/lby-contact.png" alt="Abstract resin contact object for the contact section" />
+        <div class="contact-line" aria-label="Contact links">
+          <a class="contact-card primary" href="mailto:2398669214@qq.com" aria-label="Send email to 2398669214@qq.com">
+            <span class="contact-label">Email</span>
+            <span class="contact-value">2398669214@qq.com</span>
+          </a>
+          <a class="contact-card" href="https://github.com/159xiaojiu" target="_blank" rel="noreferrer" aria-label="Open GitHub profile 159xiaojiu">
+            <span class="contact-label">GitHub</span>
+            <span class="contact-value">小九159</span>
+          </a>
+          <button class="contact-copy" type="button" data-copy="13536037393" data-copied="Copied" data-label="WeChat" aria-label="Copy WeChat ID 13536037393">
+            <span class="contact-label">WeChat</span>
+            <span class="contact-value">13536037393</span>
+          </button>
+          <button class="contact-copy" type="button" data-copy="2398669214" data-copied="Copied" data-label="QQ" aria-label="Copy QQ number 2398669214">
+            <span class="contact-label">QQ</span>
+            <span class="contact-value">2398669214</span>
+          </button>
+        </div>
+        <div class="metric top"><b>CONTACT / LBY</b><span>欢迎交流项目和想法</span></div>
+        <div class="metric bottom"><b>REPLY / SOON</b><span>看到后认真回复</span></div>
+      </article>
+    </section>
+
+    <div class="scroll-space" id="home-step" data-step="0"></div>
+    <div class="scroll-space" id="about-step" data-step="1"></div>
+    <div class="scroll-space" id="work-step" data-step="2"></div>
+    <div class="scroll-space" id="life-step" data-step="3"></div>
+    <div class="scroll-space" id="contact-step" data-step="4"></div>
+  </main>
+
+  <script>
+    const panels = Array.from(document.querySelectorAll(".panel"));
+    const spaces = Array.from(document.querySelectorAll(".scroll-space"));
+    const DESIGN_WIDTH = 1280;
+    const DESIGN_HEIGHT = 720;
+    const VIEWPORT_MARGIN = 16;
+
+    function setActive(index) {
+      panels.forEach((panel, panelIndex) => {
+        panel.classList.toggle("is-active", panelIndex === index);
+      });
+    }
+
+    function updateScale() {
+      const availableWidth = Math.max(1, window.innerWidth - VIEWPORT_MARGIN);
+      const availableHeight = Math.max(1, window.innerHeight - VIEWPORT_MARGIN);
+      const scale = Math.min(availableWidth / DESIGN_WIDTH, availableHeight / DESIGN_HEIGHT, 1);
+      document.documentElement.style.setProperty("--stage-scale", scale.toFixed(5));
+      document.documentElement.style.setProperty("--stage-scale-idle", (scale * 0.985).toFixed(5));
+    }
+
+    function update() {
+      updateScale();
+      const scrollTop = window.scrollY;
+      const middle = scrollTop + window.innerHeight * 0.52;
+      let active = 0;
+
+      spaces.forEach((space, index) => {
+        const top = space.getBoundingClientRect().top + scrollTop;
+        if (middle >= top) active = index;
+      });
+
+      setActive(Math.min(active, panels.length - 1));
+    }
+
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    document.querySelectorAll(".contact-copy").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const text = button.dataset.copy || "";
+        const original = button.innerHTML;
+        const copiedLabel = button.dataset.copied || "Copied";
+        const label = button.dataset.label || "";
+        button.classList.add("is-copied");
+        button.innerHTML = `<span class="contact-label">${copiedLabel}</span><span class="contact-value">${label}</span>`;
+        try {
+          const input = document.createElement("textarea");
+          input.value = text;
+          input.setAttribute("readonly", "");
+          input.style.position = "fixed";
+          input.style.opacity = "0";
+          document.body.appendChild(input);
+          input.select();
+          const copied = document.execCommand("copy");
+          input.remove();
+          if (!copied && navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          }
+        } catch (error) {
+          button.innerHTML = `<span class="contact-label">${copiedLabel}</span><span class="contact-value">${label}</span>`;
+        }
+        setTimeout(() => {
+          button.innerHTML = original;
+          button.classList.remove("is-copied");
+        }, 1200);
+      });
+    });
+    update();
+  </script>
+</body>
+</html>
